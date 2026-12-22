@@ -64,7 +64,7 @@
 
 ## 🌐 Chrome Web Store
 
-- **Chrome Web Store:** *Yayın bağlantısı yakında eklenecektir.* <!-- Yayın sonrası gerçek Chrome Web Store URL'sini buraya ekleyin. -->
+- **Chrome Web Store:** [TrendyKâr - Chrome Web Store](https://chromewebstore.google.com/detail/trendyk%C3%A2r/pmfgbdofkgieahnochcgocdfmnjdfplo)
 
 ---
 
