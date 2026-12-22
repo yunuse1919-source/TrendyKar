@@ -1,0 +1,139 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  width: 280px;
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #1a1a1a;
+}
+
+.header {
+  background: #f27a1a;
+  color: #fff;
+  font-weight: 700;
+  padding: 12px 14px;
+  font-size: 15px;
+}
+
+.view {
+  padding: 14px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.tabs {
+  display: flex;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #eceff3;
+}
+
+.tab-btn {
+  flex: 1;
+  border: none;
+  background: none;
+  padding: 8px 0;
+  font-weight: 600;
+  color: #999;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+
+.tab-btn.active {
+  color: #f27a1a;
+  border-bottom-color: #f27a1a;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #555;
+  margin-top: 4px;
+}
+
+.form input {
+  padding: 8px 10px;
+  border: 1px solid #d7dbe0;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.btn {
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: none;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  margin-top: 6px;
+}
+
+.btn-primary {
+  background: #f27a1a;
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #d96912;
+}
+
+.btn-secondary {
+  background: #f2f3f5;
+  color: #1a1a1a;
+  width: 100%;
+  margin-top: 14px;
+}
+
+.error {
+  color: #c0392b;
+  font-size: 12px;
+  min-height: 14px;
+  margin: 0;
+}
+
+.saved {
+  color: #1b8a3d;
+  font-size: 12px;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.2s;
+  margin: 4px 0 0;
+}
+
+.saved.visible {
+  opacity: 1;
+}
+
+.account-status {
+  background: #f7f8fa;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.warn {
+  color: #c0392b;
+  font-weight: 600;
+}
+
+#renew-btn {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 8px;
+}

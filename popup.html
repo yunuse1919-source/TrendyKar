@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>TrendyKâr</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="header">🧭 TrendyKâr</div>
+
+    <div id="auth-view" class="view">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="login">Giriş Yap</button>
+        <button class="tab-btn" data-tab="signup">Kayıt Ol</button>
+      </div>
+      <form id="login-form" class="form">
+        <input type="email" id="login-email" placeholder="E-posta" required />
+        <input type="password" id="login-password" placeholder="Şifre" required />
+        <button type="submit" class="btn btn-primary">Giriş Yap</button>
+        <p class="error" id="login-error"></p>
+      </form>
+      <form id="signup-form" class="form hidden">
+        <input type="email" id="signup-email" placeholder="E-posta" required />
+        <input type="password" id="signup-password" placeholder="Şifre (en az 6 karakter)" required />
+        <button type="submit" class="btn btn-primary">3 Gün Ücretsiz Dene</button>
+        <p class="error" id="signup-error"></p>
+      </form>
+    </div>
+
+    <div id="account-view" class="view hidden">
+      <div class="account-status" id="account-status"></div>
+
+      <button class="btn btn-primary" id="renew-btn">Aboneliği Yenile</button>
+
+      <div class="section-title">Maliyet Ayarları</div>
+      <form id="cost-form" class="form">
+        <label>Komisyon oranı (%)</label>
+        <input type="number" step="0.1" min="0" max="100" id="cost-commission" />
+        <label>Kargo gideri (TL)</label>
+        <input type="number" step="0.01" min="0" id="cost-shipping" />
+        <label>Paketleme gideri (TL)</label>
+        <input type="number" step="0.01" min="0" id="cost-packaging" />
+        <label>KDV oranı (%)</label>
+        <input type="number" step="0.1" min="0" max="100" id="cost-vat" />
+        <label>Diğer sabit gider (TL)</label>
+        <input type="number" step="0.01" min="0" id="cost-other-fixed" />
+        <label>Diğer gider oranı (%)</label>
+        <input type="number" step="0.1" min="0" max="100" id="cost-other-percent" />
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+        <p class="saved" id="cost-saved">Kaydedildi ✓</p>
+      </form>
+
+      <button class="btn btn-secondary" id="logout-btn">Çıkış Yap</button>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
