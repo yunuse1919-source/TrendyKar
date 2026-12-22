@@ -2,63 +2,65 @@
 
 **TrendyKâr**, Trendyol satıcılarının inceledikleri ürünlerin satmaya değer olup olmadığını saniyeler içinde anlamalarını sağlayan bir **Chrome eklentisidir (Manifest V3)**.
 
-Ürün sayfasında açılan yan panel üzerinden satış fiyatını, diğer satıcıları ve maliyet kalemlerini dikkate alarak tahmini net kâr, kâr marjı, rekabet özeti ve fiyat önerisi sunar.
+Ürün sayfasında açılan sürüklenebilir/küçültülebilir panel üzerinden AI skor, canlı **What-If** kâr simülatörü, rakip satıcı kıyaslaması, yerel fiyat geçmişi takibi ve aday ürün listesi sunar. Arama ve kategori sayfalarında ise tüm ürünleri tarayıp filtreleme ve Excel uyumlu CSV dışa aktarma sağlar.
 
 ---
 
-## ✨ Özellikler
+## ✨ Özellikler (v0.2.0)
 
-- **Anlık Ürün Okuma:** Trendyol ürün sayfalarındaki (`*-p-*`) fiyat, marka, kategori, puan, yorum sayısı ve diğer satıcı bilgilerini otomatik algılar.
-- **Kâr / Maliyet Hesaplama:** Ürün maliyeti, komisyon oranı (%), kargo gideri, paketleme gideri, KDV oranı (%) ve diğer sabit/yüzdesel giderleri hesaba katar.
-- **Varsayılan Maliyet Ayarları:** Eklenti popup'ı veya ürün paneli üzerinden kaydedilen maliyet ayarları tüm sonraki analizlerde otomatik kullanılır.
-- **Rakip Satıcı Özeti:** Sayfadaki diğer satıcıların sayısını, en düşük fiyatı ve en ucuz satıcı listesini gösterir.
-- **Fiyat Önerisi ve Skor:** Net kâr ve marja göre ürün skoru (0–100), kısa değerlendirme ve önerilen satış fiyatı sunar.
-- **SPA Navigasyon Desteği:** Trendyol içinde sayfa yenilenmeden ürünler arası geçiş yapıldığında paneli otomatik günceller.
-- **Hesap ve Abonelik Yönetimi:** Eklenti popup'ı üzerinden giriş/kayıt, ücretsiz deneme/abonelik durumu takibi ve güvenli çıkış.
+### Ürün Sayfası (`*-p-*`)
+- **Modern, Sürüklenebilir & Küçültülebilir Panel:** Shadow DOM ile izole arayüz; konumu ve küçültme durumu hatırlanır (`🧭` yüzen rozet).
+- **AI Skor & Detaylı Analiz (Analiz Sekmesi):** Backend üzerinden ürün skoru (0–100 SVG gösterge), net kâr, kâr marjı, **ROI**, **başabaş (break-even) fiyatı**, önerilen fiyat ve AI yorumu.
+- **Canlı What-If Simülatörü (Simülatör Sekmesi):**
+  - Satış fiyatı slider'ı ve hızlı hedef butonları (`Başabaş`, `%15 Marj`, `%25 Marj`, `En Ucuz -1 TL`).
+  - **Hızlı şablonlar:** Desi bazlı kargo ve kategori bazlı komisyon presetleri (otomatik kategori önerisi ile; tahmini/düzenlenebilir).
+  - **İleri e-ticaret giderleri:** İade oranı (%), Reklam/ACOS (%), E-ticaret stopajı (%), Kampanya indirimi (%) ve **Net KDV / Basit KDV** hesaplama modu.
+  - **"Sadece Bu Ürün"** vs **"Varsayılan Kaydet"** ayrımı (varsayılan ayarlar yanlışlıkla ezilmez).
+- **Rakip Satıcı İstihbaratı (Satıcılar Sekmesi):** Buybox satıcısı, diğer satıcılar, en düşük / ortalama / max fiyat aralığı, ücretsiz kargo ve hızlı teslimat rozetleri, tek tıkla `-1 TL simüle et`.
+- **Yerel Fiyat Geçmişi (Sparkline):** Ziyaret ettiğiniz ürünlerin fiyat, satıcı ve yorum sayısı değişimlerini yerelde kaydedip mini grafik ve fark rozetleriyle gösterir.
+- **Ürün Bazlı Maliyet Hafızası:** Her üründe girdiğiniz maliyet ayrı hatırlanır (çıkış yapıldığında gizlilik için temizlenir).
+
+### Arama & Kategori Sayfaları
+- **Sayfa Tarayıcı Dock:** Açık sayfadaki tüm ürünleri otomatik tarar (infinite scroll dahil).
+- **Kart Üstü Mini Rozetler:** Talep skoru (0–100) ve tek tıkla aday listesine ekleme (`☆ / ★`). İstenirse tek tıkla açılıp kapatılabilir.
+- **Tablo & Filtre Modalı:** Metin arama, minimum yorum/puan filtreleme, talep/fiyat/yorum/puan sıralama.
+- **Excel Uyumlu CSV Export:** Türkçe karakter destekli (UTF-8 BOM + `;` ayraçlı) dışa aktarma.
+
+### Popup (`Hesap` · `Maliyet` · `Adaylar`)
+- **Aday Ürünler (Watchlist):** Kaydedilen ürünlerde arama, tedarikçi/alış notu ekleme, Trendyol'da açma, silme ve CSV export.
+- **Eklenti İkonunda Sayaç:** Kayıtlı aday ürün sayısı ikon rozetinde görünür.
+- **Güvenli Çıktı & Dayanıklılık:** Tüm dinamik metinlerde HTML escape, API isteklerinde zaman aşımı koruması, `alert()` yerine satır içi bildirimler.
 
 ---
 
-## 🛠️ Kullanılan Teknolojiler
-
-- **Chrome Extension Manifest V3**
-- **JavaScript** (Content Script, Background Service Worker, Popup)
-- **HTML5 / CSS3** (Shadow DOM ile izole arayüz)
-- **Chrome Extension API** (`chrome.storage.local`, `chrome.runtime.sendMessage`, `chrome.tabs.create`)
-
----
-
-## 📁 Proje Yapısı
+## 🛠️ Proje Yapısı (Build Gerektirmez)
 
 ```text
 .
-├── manifest.json            # Manifest V3 yapılandırması ve izinler
-├── config.js                # API adresi ve ödeme bağlantısı yapılandırması
-├── background.js            # Arka plan service worker (API istekleri & oturum yönetimi)
-├── content.js               # Trendyol ürün sayfası veri okuma ve analiz paneli
-├── content.css              # Sayfa içi panel stilleri (Shadow DOM)
-├── popup.html               # Eklenti popup arayüzü
-├── popup.css                # Popup stilleri
-├── popup.js                 # Giriş, kayıt ve varsayılan maliyet ayarları mantığı
-└── icons/
-    ├── generate-icons.js    # PNG ikon üretici Node.js betiği
-    ├── icon16.png
-    ├── icon48.png
-    └── icon128.png
+├── manifest.json            # Manifest V3 yapılandırması (ekstra izin gerektirmez)
+├── config.js                # Backend API adresi ve Shopier ödeme linki
+├── background.js            # Service worker (API, timeout, rozet sayacı, oturum)
+├── utils.js                 # Ortak yardımcılar (escapeHtml, TL/%, CSV, mesajlaşma)
+├── calculator.js            # Canlı kâr/ROI/başabaş motoru ve Türkiye şablonları
+├── scraper.js               # JSON-LD (@graph) + DOM fallback ürün & liste okuyucu
+├── content.js               # Ürün paneli (Analiz/Simülatör/Satıcılar) & liste tarayıcı
+├── content.css              # Shadow DOM stilleri
+├── popup.html / .css / .js  # 3 sekmeli popup (Hesap, Maliyet, Adaylar)
+└── icons/                   # Eklenti ikonları ve generate-icons.js
 ```
 
 ---
 
 ## 📦 Kurulum (Geliştirici Modu)
 
-1. Bu repoyu bilgisayarınıza klonlayın veya ZIP olarak indirip çıkartın:
+1. Repoyu klonlayın veya ZIP olarak indirip çıkartın:
    ```bash
    git clone https://github.com/yunuse1919-source/TrendyKar.git
    ```
-2. Google Chrome'da adres çubuğuna `chrome://extensions/` yazıp Enter'a basın.
-3. Sağ üst köşedeki **Geliştirici modu (Developer mode)** anahtarını açın.
-4. Sol üstte beliren **Paketlenmemiş öğe yükle (Load unpacked)** butonuna tıklayın.
-5. İndirdiğiniz `TrendyKar` klasörünü seçin.
-6. Herhangi bir Trendyol ürün sayfasını (`https://www.trendyol.com/...-p-...`) açarak sağ üstteki **TrendyKâr** ikonundan giriş yapıp kullanmaya başlayabilirsiniz.
+2. Chrome'da `chrome://extensions/` adresine gidin.
+3. Sağ üstten **Geliştirici modu (Developer mode)** anahtarını açın.
+4. **Paketlenmemiş öğe yükle (Load unpacked)** ile `TrendyKar` klasörünü seçin.
+5. Herhangi bir Trendyol ürün veya arama sayfasını açıp sağ üstteki **TrendyKâr** ikonundan giriş yapın.
 
 ---
 
@@ -70,4 +72,4 @@
 
 ## ℹ️ Not
 
-Bu repo yalnızca **TrendyKâr Chrome eklentisi (frontend)** kodlarını içerir. Eklenti, kullanıcı kimlik doğrulama ve kâr/skor analizi için harici bir backend API'sine bağlanır (`config.js`). Backend adresi değiştiğinde `config.js` içindeki `API_BASE_URL` ve `manifest.json` içindeki `host_permissions` alanlarının güncellenmesi gerekir.
+Bu repo yalnızca **TrendyKâr Chrome eklentisi (frontend)** kodlarını içerir. Eklenti, kullanıcı kimlik doğrulama ve AI skor analizi için mevcut backend API'sine (`/api/auth/signup`, `/api/auth/login`, `/api/me`, `/api/analyze`) bağlanır (`config.js`). Simülatör ek giderleri, fiyat geçmişi, kart rozetleri ve aday ürün listesi tamamen eklenti tarafında (`chrome.storage.local`) çalışır — backend değişikliği gerektirmez.

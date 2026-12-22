@@ -1,8 +1,21 @@
 importScripts("config.js");
 
+const REQUEST_TIMEOUT_MS = 12000;
+
 async function getToken() {
   const { token } = await chrome.storage.local.get("token");
   return token ?? null;
+}
+
+async function syncWatchlistBadge() {
+  try {
+    const { watchlist = [] } = await chrome.storage.local.get("watchlist");
+    const count = Array.isArray(watchlist) ? watchlist.length : 0;
+    await chrome.action.setBadgeText({ text: count > 0 ? String(count > 99 ? "99+" : count) : "" });
+    await chrome.action.setBadgeBackgroundColor({ color: "#f27a1a" });
+  } catch {
+    // Ignore badge errors in restricted contexts
+  }
 }
 
 async function apiFetch(path, options = {}) {
@@ -10,12 +23,24 @@ async function apiFetch(path, options = {}) {
   const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  const res = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    return { ok: false, status: res.status, error: body.error || "Bilinmeyen bir hata oluştu.", code: body.code };
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+  try {
+    const res = await fetch(`${API_BASE_URL}${path}`, { ...options, headers, signal: controller.signal });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { ok: false, status: res.status, error: body.error || "Bilinmeyen bir hata oluştu.", code: body.code };
+    }
+    return { ok: true, data: body };
+  } catch (err) {
+    if (err?.name === "AbortError") {
+      return { ok: false, error: "Sunucu yanıt vermedi (zaman aşımı). Lütfen tekrar deneyin." };
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
   }
-  return { ok: true, data: body };
 }
 
 async function handleAuth(path, email, password) {
@@ -25,6 +50,14 @@ async function handleAuth(path, email, password) {
   }
   return result;
 }
+
+chrome.runtime.onInstalled.addListener(syncWatchlistBadge);
+chrome.runtime.onStartup.addListener(syncWatchlistBadge);
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && "watchlist" in changes) {
+    syncWatchlistBadge();
+  }
+});
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   (async () => {
@@ -37,9 +70,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           sendResponse(await handleAuth("/api/auth/login", message.email, message.password));
           break;
         case "LOGOUT":
-          // lastCost de temizlenir: paylaşımlı bilgisayarda sonraki kullanıcının
-          // panelinde önceki kullanıcının girdiği ürün maliyeti kalmasın diye.
-          await chrome.storage.local.remove(["token", "user", "lastCost"]);
+          // Paylaşımlı bilgisayarda sonraki kullanıcının panelinde önceki maliyetler kalmasın diye temizlenir.
+          await chrome.storage.local.remove(["token", "user", "lastCost", "productCosts"]);
           sendResponse({ ok: true });
           break;
         case "GET_ME":
@@ -58,7 +90,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           sendResponse({ ok: false, error: "Bilinmeyen mesaj türü." });
       }
     } catch {
-      sendResponse({ ok: false, error: "Sunucuya ulaşılamadı. Backend çalışıyor mu kontrol edin." });
+      sendResponse({ ok: false, error: "Sunucuya ulaşılamadı. Bağlantınızı kontrol edin." });
     }
   })();
   return true; // async response

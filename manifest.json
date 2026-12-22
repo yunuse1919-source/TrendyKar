@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "TrendyKâr",
-  "version": "0.1.0",
-  "description": "Trendyol'da açtığınız ürünün satmaya değer olup olmadığını saniyeler içinde öğrenin.",
+  "version": "0.2.0",
+  "description": "Trendyol'da ürün kârlılığı, canlı What-If simülatörü, rakip analizi, fiyat takibi ve toplu sayfa tarayıcısı.",
   "action": {
     "default_popup": "popup.html",
     "default_title": "TrendyKâr"
@@ -23,8 +23,22 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://www.trendyol.com/*-p-*", "https://trendyol.com/*-p-*"],
-      "js": ["config.js", "content.js"],
+      "matches": ["https://www.trendyol.com/*", "https://trendyol.com/*"],
+      "exclude_matches": [
+        "https://www.trendyol.com/sepet*",
+        "https://www.trendyol.com/giris*",
+        "https://www.trendyol.com/uyelik*",
+        "https://www.trendyol.com/hesabim*",
+        "https://www.trendyol.com/odeme*",
+        "https://www.trendyol.com/yardim*",
+        "https://www.trendyol.com/satici-ol*",
+        "https://trendyol.com/sepet*",
+        "https://trendyol.com/giris*",
+        "https://trendyol.com/uyelik*",
+        "https://trendyol.com/hesabim*",
+        "https://trendyol.com/odeme*"
+      ],
+      "js": ["config.js", "utils.js", "calculator.js", "scraper.js", "content.js"],
       "run_at": "document_idle"
     }
   ],

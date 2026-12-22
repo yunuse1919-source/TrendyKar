@@ -6,54 +6,143 @@
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <div class="header">🧭 TrendyKâr</div>
+    <div class="header">
+      <div class="brand">
+        <span>🧭 TrendyKâr</span>
+        <span class="badge">PRO</span>
+      </div>
+      <span class="version">v0.2.0</span>
+    </div>
 
     <div id="auth-view" class="view">
       <div class="tabs">
-        <button class="tab-btn active" data-tab="login">Giriş Yap</button>
-        <button class="tab-btn" data-tab="signup">Kayıt Ol</button>
+        <button class="tab-btn active" data-auth-tab="login">Giriş Yap</button>
+        <button class="tab-btn" data-auth-tab="signup">Kayıt Ol</button>
       </div>
       <form id="login-form" class="form">
-        <input type="email" id="login-email" placeholder="E-posta" required />
-        <input type="password" id="login-password" placeholder="Şifre" required />
-        <button type="submit" class="btn btn-primary">Giriş Yap</button>
+        <input type="email" id="login-email" placeholder="E-posta" required autocomplete="email" />
+        <input type="password" id="login-password" placeholder="Şifre" required autocomplete="current-password" />
+        <button type="submit" class="btn btn-primary" id="login-submit">Giriş Yap</button>
         <p class="error" id="login-error"></p>
       </form>
       <form id="signup-form" class="form hidden">
-        <input type="email" id="signup-email" placeholder="E-posta" required />
-        <input type="password" id="signup-password" placeholder="Şifre (en az 6 karakter)" required />
-        <button type="submit" class="btn btn-primary">3 Gün Ücretsiz Dene</button>
+        <input type="email" id="signup-email" placeholder="E-posta" required autocomplete="email" />
+        <input type="password" id="signup-password" placeholder="Şifre (en az 6 karakter)" minlength="6" required autocomplete="new-password" />
+        <button type="submit" class="btn btn-primary" id="signup-submit">3 Gün Ücretsiz Dene</button>
         <p class="error" id="signup-error"></p>
       </form>
     </div>
 
-    <div id="account-view" class="view hidden">
-      <div class="account-status" id="account-status"></div>
+    <div id="account-view" class="hidden">
+      <div class="tabs nav-tabs">
+        <button class="tab-btn active" data-nav-tab="account">Hesap</button>
+        <button class="tab-btn" data-nav-tab="costs">Maliyet</button>
+        <button class="tab-btn" data-nav-tab="watchlist">Adaylar <span id="watch-count-badge" class="pill-count">0</span></button>
+      </div>
 
-      <button class="btn btn-primary" id="renew-btn">Aboneliği Yenile</button>
+      <!-- HESAP -->
+      <div id="tab-account" class="view">
+        <div class="account-status" id="account-status"></div>
 
-      <div class="section-title">Maliyet Ayarları</div>
-      <form id="cost-form" class="form">
-        <label>Komisyon oranı (%)</label>
-        <input type="number" step="0.1" min="0" max="100" id="cost-commission" />
-        <label>Kargo gideri (TL)</label>
-        <input type="number" step="0.01" min="0" id="cost-shipping" />
-        <label>Paketleme gideri (TL)</label>
-        <input type="number" step="0.01" min="0" id="cost-packaging" />
-        <label>KDV oranı (%)</label>
-        <input type="number" step="0.1" min="0" max="100" id="cost-vat" />
-        <label>Diğer sabit gider (TL)</label>
-        <input type="number" step="0.01" min="0" id="cost-other-fixed" />
-        <label>Diğer gider oranı (%)</label>
-        <input type="number" step="0.1" min="0" max="100" id="cost-other-percent" />
-        <button type="submit" class="btn btn-primary">Kaydet</button>
-        <p class="saved" id="cost-saved">Kaydedildi ✓</p>
-      </form>
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <span>Aday Ürün</span>
+            <strong id="stat-watchlist">0</strong>
+          </div>
+          <div class="mini-stat">
+            <span>Takip Edilen</span>
+            <strong id="stat-history">0</strong>
+          </div>
+        </div>
 
-      <button class="btn btn-secondary" id="logout-btn">Çıkış Yap</button>
+        <button class="btn btn-primary full-w" id="renew-btn">Aboneliği Yenile</button>
+        <button class="btn btn-outline full-w" id="open-trendyol-btn">Trendyol'da Ürün Ara →</button>
+        <button class="btn btn-secondary full-w" id="logout-btn">Çıkış Yap</button>
+      </div>
+
+      <!-- MALİYET -->
+      <div id="tab-costs" class="view hidden">
+        <form id="cost-form" class="form">
+          <div class="grid-2">
+            <div>
+              <label for="cost-commission">Komisyon (%)</label>
+              <input type="number" step="0.1" min="0" max="100" id="cost-commission" />
+            </div>
+            <div>
+              <label for="cost-shipping">Kargo (TL)</label>
+              <input type="number" step="0.01" min="0" id="cost-shipping" />
+            </div>
+            <div>
+              <label for="cost-packaging">Paketleme (TL)</label>
+              <input type="number" step="0.01" min="0" id="cost-packaging" />
+            </div>
+            <div>
+              <label for="cost-vat">KDV (%)</label>
+              <input type="number" step="0.1" min="0" max="100" id="cost-vat" />
+            </div>
+            <div>
+              <label for="cost-other-fixed">Diğer Sabit (TL)</label>
+              <input type="number" step="0.01" min="0" id="cost-other-fixed" />
+            </div>
+            <div>
+              <label for="cost-other-percent">Diğer Oran (%)</label>
+              <input type="number" step="0.1" min="0" max="100" id="cost-other-percent" />
+            </div>
+          </div>
+
+          <div class="section-title">Hızlı Desi Kargo Seç</div>
+          <select id="preset-desi"></select>
+
+          <div class="section-title">Simülatör Ek Giderleri (Yerel)</div>
+          <div class="grid-2">
+            <div>
+              <label for="pro-return">İade Oranı (%)</label>
+              <input type="number" step="0.5" min="0" max="100" id="pro-return" />
+            </div>
+            <div>
+              <label for="pro-ad">Reklam / ACOS (%)</label>
+              <input type="number" step="0.5" min="0" max="100" id="pro-ad" />
+            </div>
+            <div>
+              <label for="pro-withholding">Stopaj (%)</label>
+              <input type="number" step="0.1" min="0" max="10" id="pro-withholding" />
+            </div>
+            <div>
+              <label for="pro-disc">Kampanya İnd. (%)</label>
+              <input type="number" step="0.5" min="0" max="90" id="pro-disc" />
+            </div>
+          </div>
+
+          <label for="pro-vat-mode">Simülatör KDV Hesabı</label>
+          <select id="pro-vat-mode">
+            <option value="net">Net KDV (Satış KDV − Alış/Hizmet KDV)</option>
+            <option value="simple">Basit KDV (Satış içi KDV)</option>
+          </select>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="pro-show-badges" />
+            <span>Arama sayfalarında kart rozetlerini göster</span>
+          </label>
+
+          <button type="submit" class="btn btn-primary" id="cost-save-btn">Kaydet</button>
+          <p class="saved" id="cost-saved">Kaydedildi ✓</p>
+          <p class="error" id="cost-error"></p>
+        </form>
+      </div>
+
+      <!-- ADAYLAR / WATCHLIST -->
+      <div id="tab-watchlist" class="view hidden">
+        <div class="watch-toolbar">
+          <input type="text" id="watch-search" placeholder="Listede ara..." />
+          <button type="button" class="btn-chip" id="watch-csv-btn">CSV</button>
+        </div>
+        <div id="watch-list" class="watch-list"></div>
+      </div>
     </div>
 
     <script src="config.js"></script>
+    <script src="utils.js"></script>
+    <script src="calculator.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>
