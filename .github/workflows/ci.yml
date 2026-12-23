@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  extension-check:
+    name: Extension Syntax & Manifest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check JS syntax
+        run: node --check background.js config.js utils.js calculator.js scraper.js content.js popup.js
+      - name: Validate manifest.json references
+        run: |
+          node -e '
+            const fs = require("fs");
+            const m = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+            const needed = [
+              m.action.default_popup,
+              m.background.service_worker,
+              ...Object.values(m.icons),
+              ...m.content_scripts.flatMap(cs => cs.js),
+              ...m.web_accessible_resources.flatMap(r => r.resources)
+            ];
+            for (const f of needed) {
+              if (!fs.existsSync(f)) throw new Error("Missing file: " + f);
+            }
+            console.log("Manifest valid, files checked:", needed.length);
+          '
+
+  backend-ci:
+    name: Backend Typecheck, Build & Test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test

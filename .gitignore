@@ -3,8 +3,15 @@
 .env.*
 !.env.example
 
-# Dependencies
+# Dependencies & build
 node_modules/
+dist/
+
+# Local databases
+data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
 
 # Archives & packages
 *.zip

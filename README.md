@@ -46,13 +46,20 @@
 ├── content.js               # Ürün paneli (Analiz/Simülatör/Satıcılar) & liste tarayıcı
 ├── content.css              # Shadow DOM stilleri
 ├── popup.html / .css / .js  # 3 sekmeli popup (Hesap, Maliyet, Adaylar)
-└── icons/                   # Eklenti ikonları ve generate-icons.js
+├── icons/                   # Eklenti ikonları ve generate-icons.js
+├── backend/                 # TypeScript + Express 5 + SQLite REST API
+│   ├── src/                 # Auth, Abonelik, Shopier Webhook, Kâr/Skor Motoru, Watchlist
+│   ├── tests/               # Vitest + Supertest birim ve entegrasyon testleri
+│   ├── Dockerfile           # Çok aşamalı production container
+│   └── railway.json         # Railway deploy yapılandırması
+└── .github/workflows/ci.yml # Otomatik frontend + backend CI kontrolleri
 ```
 
 ---
 
 ## 📦 Kurulum (Geliştirici Modu)
 
+### Chrome Eklentisi
 1. Repoyu klonlayın veya ZIP olarak indirip çıkartın:
    ```bash
    git clone https://github.com/yunuse1919-source/TrendyKar.git
@@ -61,6 +68,15 @@
 3. Sağ üstten **Geliştirici modu (Developer mode)** anahtarını açın.
 4. **Paketlenmemiş öğe yükle (Load unpacked)** ile `TrendyKar` klasörünü seçin.
 5. Herhangi bir Trendyol ürün veya arama sayfasını açıp sağ üstteki **TrendyKâr** ikonundan giriş yapın.
+
+### Backend API
+Detaylı kurulum ve endpoint dokümantasyonu için [backend/README.md](backend/README.md) dosyasına bakın:
+```bash
+cd backend
+cp .env.example .env
+npm install
+npm run dev
+```
 
 ---
 
@@ -72,4 +88,4 @@
 
 ## ℹ️ Not
 
-Bu repo yalnızca **TrendyKâr Chrome eklentisi (frontend)** kodlarını içerir. Eklenti, kullanıcı kimlik doğrulama ve AI skor analizi için mevcut backend API'sine (`/api/auth/signup`, `/api/auth/login`, `/api/me`, `/api/analyze`) bağlanır (`config.js`). Simülatör ek giderleri, fiyat geçmişi, kart rozetleri ve aday ürün listesi tamamen eklenti tarafında (`chrome.storage.local`) çalışır — backend değişikliği gerektirmez.
+Bu repo artık hem **TrendyKâr Chrome eklentisini (frontend)** hem de **TypeScript/Express 5 tabanlı production-ready backend API'sini (`backend/`)** içerir. Backend adresi değiştiğinde `config.js` içindeki `API_BASE_URL` ve `manifest.json` içindeki `host_permissions` alanlarını güncelleyebilirsiniz.
