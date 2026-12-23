@@ -23,9 +23,9 @@
     if (IGNORED_PATH_PREFIXES.some((prefix) => path.startsWith(prefix))) return "NONE";
     if (/-p-\d+/.test(path)) return "PRODUCT";
 
-    const isSearch = path === "/sr" || path.startsWith("/sr/") || url.searchParams.has("q");
+    const isSearch = /(?:^|\/)sr(?:\/|$)/.test(path) || url.searchParams.has("q");
     const isCategoryOrBrand = /-x-(?:[a-z]\d+-)*[cb]\d+/.test(path) || /-y-/.test(path) || /\/butik\/liste/.test(path) || path.includes("cok-satanlar");
-    const hasCards = document.querySelectorAll('.p-card-wrfpr, [data-id][class*="p-card"], a[href*="-p-"] .prc-box-dscntd').length >= 3;
+    const hasCards = document.querySelectorAll('a[data-testid="product-card"], .product-card, .p-card-wrfpr, [data-id][class*="p-card"], a[href*="-p-"] .prc-box-dscntd').length >= 3;
     if (isSearch || isCategoryOrBrand || hasCards) return "LISTING";
 
     return "NONE";
@@ -72,7 +72,17 @@
   }
 
   function extractDomPriceFallback() {
+    const intPart = document.querySelector('[data-testid="sale-price"] [data-testid="integer-part"], .p-sale-price .integer-part')?.textContent?.trim();
+    const decPart = document.querySelector('[data-testid="sale-price"] [data-testid="decimal-part"], .p-sale-price .decimal-part')?.textContent?.trim();
+    if (intPart) {
+      const combined = decPart ? `${intPart},${decPart.replace(/[^\d]/g, "")}` : intPart;
+      const parsed = parseTlNumber(combined);
+      if (parsed && parsed > 0) return parsed;
+    }
+
     const selectors = [
+      '[data-testid="sale-price"]',
+      ".p-sale-price",
       ".product-price-container .prc-dsc",
       ".product-price-container [class*='prc-dsc']",
       "[class*='price-wrapper'] [class*='discounted']",
@@ -152,8 +162,10 @@
   }
 
   function scrapeBuyboxInfo() {
-    const sellerEl = document.querySelector('.merchant-title-header a, [class*="merchant-text"], .seller-name-text, a[href*="/magaza/"]');
-    const scoreEl = document.querySelector('.seller-info [class*="sl-pn"], [class*="merchant-score"]');
+    const sellerEl = document.querySelector(
+      '.seller-info a[data-testid="store-link"], .seller-info .merchant-name, .merchant-title-header a, [class*="merchant-text"], .seller-name-text, a[href*="/magaza/"]',
+    );
+    const scoreEl = document.querySelector('.seller-info [data-testid="score"], .seller-info [class*="sl-pn"], [class*="merchant-score"]');
     const ratingRaw = scoreEl ? parseFloat(scoreEl.textContent.trim().replace(",", ".")) : NaN;
     return {
       sellerName: sellerEl?.textContent?.trim() || null,
@@ -208,7 +220,9 @@
   }
 
   function findListingCards() {
-    const primary = document.querySelectorAll('.p-card-wrfpr, [data-id][class*="p-card"], div[data-testid="product-card"]');
+    const primary = document.querySelectorAll(
+      'a[data-testid="product-card"], div[data-testid="product-card"], .product-card, .p-card-wrfpr, [data-id][class*="p-card"]',
+    );
     if (primary.length > 0) return Array.from(primary);
 
     // Fallback: locate unique cards around product links containing a TL price.
@@ -216,7 +230,7 @@
     const cardSet = new Set();
     for (const link of links) {
       const card = link.closest('[data-id], article, li') || link.parentElement;
-      if (card && /TL/i.test(card.innerText || "") && !cardSet.has(card)) {
+      if (card && /TL|₺/i.test(card.innerText || "") && !cardSet.has(card)) {
         cardSet.add(card);
       }
     }
@@ -243,11 +257,22 @@
       if (!productId || seen.has(productId)) continue;
 
       const priceEl =
-        card.querySelector('.prc-box-dscntd, [class*="price-item"], [class*="discounted"], [data-testid="price-current-price"]') ||
-        null;
-      let price = priceEl ? parseTlNumber(priceEl.textContent) : null;
+        card.querySelector(
+          '[data-testid="sale-price"], .sale-price, .prc-box-dscntd, [class*="price-item"], [class*="discounted"], [data-testid="price-current-price"]',
+        ) || null;
+      let price = null;
+      if (priceEl) {
+        const rawPriceText = priceEl.textContent?.trim() || "";
+        // Intl storefronts may use "." as decimal separator (e.g. "29.99 EUR") while TR uses "1.249,90 TL".
+        if (!rawPriceText.includes(",") && /^\d+\.\d{1,2}\b/.test(rawPriceText.replace(/[^\d.,]/g, ""))) {
+          const parsedDot = parseFloat(rawPriceText.replace(/[^\d.]/g, ""));
+          price = Number.isFinite(parsedDot) && parsedDot > 0 ? parsedDot : null;
+        } else {
+          price = parseTlNumber(rawPriceText);
+        }
+      }
       if (price === null) {
-        const matches = [...(card.innerText || "").matchAll(/([\d.,]+)\s*TL/gi)]
+        const matches = [...(card.innerText || "").matchAll(/([\d.,]+)\s*(?:TL|₺)/gi)]
           .map((m) => parseTlNumber(m[1]))
           .filter((n) => n !== null && n > 0);
         if (matches.length) price = Math.min(...matches);
@@ -256,18 +281,21 @@
 
       seen.add(productId);
 
-      const brand = card.querySelector('.prdct-desc-cntnr-ttl, [class*="brand"]')?.textContent?.trim() || null;
+      const brand =
+        card.querySelector('.product-brand, .prdct-desc-cntnr-ttl, [class*="brand"]')?.textContent?.trim() || null;
       const titlePart =
-        card.querySelector('.prdct-desc-cntnr-name, .product-desc-sub-text, [class*="product-name"]')?.textContent?.trim() ||
+        card
+          .querySelector('.product-name, .prdct-desc-cntnr-name, .product-desc-sub-text, [class*="product-name"]')
+          ?.textContent?.trim() ||
         linkEl.getAttribute("title") ||
         linkEl.textContent?.trim() ||
         "Ürün";
       const productName = brand && !titlePart.startsWith(brand) ? `${brand} ${titlePart}` : titlePart;
 
-      const ratingEl = card.querySelector('.rating-score, [class*="rating-score"]');
+      const ratingEl = card.querySelector('[data-testid="average-rating"], .average-rating, .rating-score, [class*="rating-score"]');
       const ratingVal = ratingEl ? parseFloat(ratingEl.textContent.trim().replace(",", ".")) : NaN;
 
-      const reviewEl = card.querySelector('.ratingCount, [class*="ratingCount"], [class*="rating-count"]');
+      const reviewEl = card.querySelector('.total-count, .ratingCount, [class*="ratingCount"], [class*="rating-count"]');
       let reviewCount = null;
       if (reviewEl) {
         const digits = reviewEl.textContent.replace(/[^\d]/g, "");
@@ -279,10 +307,10 @@
 
       const cardText = card.innerText || "";
       const badges = [];
-      if (/kargo bedava/i.test(cardText)) badges.push("Kargo Bedava");
-      if (/hızlı teslimat/i.test(cardText)) badges.push("Hızlı Teslimat");
-      if (/en çok satan|çok satan/i.test(cardText)) badges.push("Çok Satan");
-      if (/kupon/i.test(cardText)) badges.push("Kupon");
+      if (/kargo bedava|free shipping/i.test(cardText)) badges.push("Kargo Bedava");
+      if (/hızlı teslimat|fast delivery/i.test(cardText)) badges.push("Hızlı Teslimat");
+      if (/en çok satan|çok satan|best seller/i.test(cardText)) badges.push("Çok Satan");
+      if (/kupon|coupon/i.test(cardText)) badges.push("Kupon");
 
       const item = {
         productId,
